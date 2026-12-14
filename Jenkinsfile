@@ -1,41 +1,45 @@
+
 pipeline {
     agent any
 
+    tools {
+        jdk 'JDK 25'
+        maven 'maven3'
+    }
+
     stages {
-        stage('SCM Synchronization') {
+
+        stage('Git Checkout') {
             steps {
-                echo '📥 Pulling latest code changes from Git repository...'
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/pragna8088/Devops2.git'
             }
         }
 
-        stage('Static Verification') {
+        stage('Compile') {
             steps {
-                echo '🔍 Checking Maven project layout rules...'
-                bat 'mvn validate'
+                bat 'mvn clean compile'
             }
         }
 
-        stage('Compilation & Automated Testing') {
+        stage('JUnit Testing') {
             steps {
-                echo '⚙️ Compiling class layers and verifying test logic stability...'
-                bat 'mvn clean package'
-            }
-            post {
-                always {
-                    echo '📊 Publishing Unit Test trends to Jenkins Dashboard...'
-                    junit '**/target/surefire-reports/*.xml'
-                }
+                bat 'mvn test'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                echo '🔎 Running SonarQube static code analysis...'
-                withSonarQubeEnv('SonarQube-Local') {
-                    withCredentials([string(credentialsId: 'sonar-token-2', variable: 'SONAR_TOKEN')]) {
-                        bat "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \"-Dsonar.host.url=http://localhost:9000\" \"-Dsonar.token=${SONAR_TOKEN.trim()}\" \"-Dsonar.projectKey=Devopci2\" \"-Dsonar.projectName=Devopci2\""
-                    }
+                withCredentials([string(
+                    credentialsId: 'sonar-token-3',
+                    variable: 'SONAR_TOKEN'
+                )]) {
+                    bat '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar ^
+                        -Dsonar.projectKey=sonar-maven-jenkins ^
+                        -Dsonar.host.url=http://localhost:9000 ^
+                        -Dsonar.token=%SONAR_TOKEN%
+                    '''
                 }
             }
         }
@@ -43,10 +47,11 @@ pipeline {
 
     post {
         success {
-            echo '✅ CI Pipeline completed flawlessly! Code stability confirmed.'
+            echo 'CI Pipeline completed successfully!'
         }
+
         failure {
-            echo '❌ CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
+            echo 'CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
         }
     }
 }
