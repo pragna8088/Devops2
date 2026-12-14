@@ -33,7 +33,7 @@ pipeline {
             steps {
                 echo '🔎 Running SonarQube static code analysis...'
                 withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=Devopci2 -Dsonar.projectName=Devopci2'
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar -Dsonar.projectKey=Devopci2 -Dsonar.projectName=Devopci2 -Dsonar.host.url=%SONAR_HOST_URL% -Dsonar.token=%SONAR_AUTH_TOKEN%'
                 }
             }
         }
