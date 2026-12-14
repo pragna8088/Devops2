@@ -35,7 +35,8 @@ pipeline {
                 withSonarQubeEnv('SonarQube-Local') {
                     script {
                         def cleanUrl = env.SONAR_HOST_URL.trim()
-                        bat "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \"-Dsonar.host.url=${cleanUrl}\" \"-Dsonar.projectKey=Devopci2\" \"-Dsonar.projectName=Devopci2\""
+                        def cleanToken = env.SONAR_AUTH_TOKEN.trim()
+                        bat "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \"-Dsonar.host.url=${cleanUrl}\" \"-Dsonar.token=${cleanToken}\" \"-Dsonar.projectKey=Devopci2\" \"-Dsonar.projectName=Devopci2\""
                     }
                 }
             }
