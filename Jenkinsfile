@@ -28,6 +28,15 @@ pipeline {
                 }
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo '🔎 Running SonarQube static code analysis...'
+                withSonarQubeEnv('SonarQubeServer') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=Devopci2 -Dsonar.projectName=Devopci2'
+                }
+            }
+        }
     }
 
     post {
