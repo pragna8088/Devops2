@@ -32,7 +32,7 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 echo '🔎 Running SonarQube static code analysis...'
-                withSonarQubeEnv('SonarQubeServer') {
+                withSonarQubeEnv('SonarQube-Local') {
                     bat 'mvn sonar:sonar -Dsonar.projectKey=Devopci2 -Dsonar.projectName=Devopci2'
                 }
             }
