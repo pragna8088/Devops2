@@ -33,10 +33,8 @@ pipeline {
             steps {
                 echo '🔎 Running SonarQube static code analysis...'
                 withSonarQubeEnv('SonarQube-Local') {
-                    script {
-                        def cleanUrl = env.SONAR_HOST_URL.trim()
-                        def cleanToken = env.SONAR_AUTH_TOKEN.trim()
-                        bat "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \"-Dsonar.host.url=${cleanUrl}\" \"-Dsonar.token=${cleanToken}\" \"-Dsonar.projectKey=Devopci2\" \"-Dsonar.projectName=Devopci2\""
+                    withCredentials([string(credentialsId: 'sonar-token-2', variable: 'SONAR_TOKEN')]) {
+                        bat "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \"-Dsonar.host.url=http://localhost:9000\" \"-Dsonar.token=${SONAR_TOKEN.trim()}\" \"-Dsonar.projectKey=Devopci2\" \"-Dsonar.projectName=Devopci2\""
                     }
                 }
             }
